@@ -99,7 +99,7 @@
 <textarea id="bizOfferDetails" maxlength="800" rows="3" placeholder="Valor, duração, formato, condições e o que está incluído. Deixe vazio o que ainda não definiu."></textarea>
 <label for="bizBooking">6. Como funciona o agendamento?</label>
 <textarea id="bizBooking" maxlength="600" rows="3" placeholder="A sessão é gratuita ou paga? Quanto dura? Cole o link ou explique como combinar o horário."></textarea>
-<label for="bizLimits">7. Quais são os limites do atendimento?</label>
+<label for="bizWhatsApp">Seu link de atendimento no WhatsApp</label><input id="bizWhatsApp" type="url" placeholder="https://wa.me/..."><label for="bizCalendar">Link para agendar seu atendimento</label><input id="bizCalendar" type="url" placeholder="https://calendar.app.google/..."><label for="bizLimits">7. Quais são os limites do atendimento?</label>
 <textarea id="bizLimits" maxlength="800" rows="3" placeholder="O que não prometer, descontos que não oferecer e quando chamar você para continuar."></textarea>
 <label for="businessInstructions">8. Outras orientações e exemplos do seu jeito de escrever</label>
 <textarea id="businessInstructions" rows="4" maxlength="1200" placeholder="Frases que usa ou evita e detalhes importantes. Suas orientações anteriores aparecem aqui."></textarea>
@@ -114,7 +114,7 @@
 <div class="count"><b id="nDiag">0</b><span class="small">diagnóstico</span></div>
 </div>
 <div class="card" id="taskCard">
-<div class="small">FAÇA ISSO AGORA</div>
+<div class="small">FAÇA ISSO AGORA</div><ol id="sellingSteps" aria-label="Etapas do social selling" style="display:flex;gap:8px;flex-wrap:wrap;padding-left:22px;font-size:14px"></ol>
 <img id="leadPhoto" class="leadphoto hidden" alt="Foto da lead">
 <h2 id="name"></h2>
 <div id="handle" class="muted"></div>
@@ -128,7 +128,7 @@
 <div><label for="followType">Tipo de abordagem</label><select id="followType" onchange="updateTaskField('followupType',this.value)">
 <option value="retomada">Retomar conversa</option><option value="objecao">Entender uma dúvida</option><option value="valor">Trazer informação útil</option><option value="encerramento">Encerrar com respeito</option></select></div></div>
 <p class="small" id="aiSummary"></p>
-<label for="draftMessage">Próxima mensagem — revise e edite</label>
+<div class="row"><button class="gray" onclick="prepareStageDraft()">Preparar mensagem desta etapa</button></div><p class="small">Modelo editável: confira o contexto antes de enviar. Para analisar a resposta da pessoa, use a IA quando estiver ativa.</p><label for="draftMessage">Próxima mensagem — revise e edite</label>
 <textarea id="draftMessage" rows="5" placeholder="Escreva sua mensagem ou peça uma sugestão à IA." oninput="updateTaskField('draft',this.value)"></textarea>
 <div id="message" class="msg hidden"></div>
 <div class="row"><button class="primary" id="generateAI" onclick="generateSuggestion('continuar')">Sugerir próxima mensagem com IA</button>
@@ -490,7 +490,7 @@ async function refreshPanel(){
  try{save();if(!await syncAll())return;const {data:remote,error}=await authClient.from('social_seller_leads').select('*').eq('user_id',activeUserId);if(error)throw error;mergeRemote(remote||[]);render();renderPeople();syncMessage('Painel atualizado. Suas informações foram preservadas.');}
  catch{syncMessage('Não consegui atualizar agora. Seus dados foram preservados.');}finally{button.disabled=false}
 }
-const businessFields={oferta:'bizOffer',publico:'bizAudience',objetivo:'bizGoal',outro_objetivo:'bizOtherGoal',tom:'bizTone',detalhes:'bizOfferDetails',agendamento:'bizBooking',limites:'bizLimits',orientacoes:'businessInstructions'};
+const businessFields={oferta:'bizOffer',publico:'bizAudience',objetivo:'bizGoal',outro_objetivo:'bizOtherGoal',tom:'bizTone',detalhes:'bizOfferDetails',agendamento:'bizBooking',whatsapp_url:'bizWhatsApp',calendar_url:'bizCalendar',limites:'bizLimits',orientacoes:'businessInstructions'};
 function toggleBusinessGoal(){const other=document.getElementById('bizGoal').value==='Outro';document.getElementById('bizOtherGoal').classList.toggle('hidden',!other);document.getElementById('otherGoalLabel').classList.toggle('hidden',!other);}
 function loadBusinessProfile(text){
  let profile={};try{const parsed=JSON.parse(text);if(parsed?.formato==='social-seller-business-v1')profile=parsed;else profile.orientacoes=text;}catch{profile.orientacoes=text;}
@@ -551,7 +551,7 @@ result=function(s){
  if(s==='enviada'){
   if(!x.draft?.trim())return alert('Escreva ou gere a mensagem que você enviou antes de marcar Enviei.');
   x.conversation=[x.conversation,'Eu enviei ('+today()+'):\n'+x.draft].filter(Boolean).join('\n\n');x.draft='';x.stage='aguardando';x.due=plus(2);
- }else if(s==='nao_respondeu'){x.stage=s;x.noReplyCount=(x.noReplyCount||0)+1;x.due=plus(2);}
+ }else if(s==='nao_respondeu'){x.stage=s;x.noReplyCount=(x.noReplyCount||0)+1;x.due=plus(x.noReplyCount===1?3:7);}
  else{x.stage=s;x.due=today();x.draft='';}
  x.updated=Date.now();save();currentId=null;render();renderPeople();
 };
@@ -564,6 +564,42 @@ let renderedDay=today();
 setInterval(()=>{if(activeUserId&&renderedDay!==today()){renderedDay=today();currentId=null;renderDaily();if(!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}},60000);
 window.addEventListener('online',()=>{if(activeUserId)syncAll();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&activeUserId){save();syncAll();}else if(activeUserId){renderDaily();}});
+
+function validContactUrl(value,kind){
+ try{const u=new URL(value);if(u.protocol!=='https:')return '';
+ if(kind==='whatsapp'&&!['wa.me','api.whatsapp.com'].includes(u.hostname))return '';
+ return u.href}catch{return ''}
+}
+function stageDraft(x,p){
+ const name=firstName(x.name);
+ if(['fechou','bloqueou','naoprocurar'].includes(x.stage))return '';
+ if(x.due&&x.due>today())return '';
+ if(x.stage==='abordar')return 'Oi, '+name+'! Conheci seu perfil'+(x.biz?' e seu trabalho com '+x.biz:'')+'. Qual é a sua principal prioridade profissional neste momento?';
+ if(x.stage==='levar_whatsapp'){
+  const link=validContactUrl(p.whatsapp_url,'whatsapp');
+  return link?name+', podemos continuar essa conversa pelo WhatsApp? Meu contato é '+link:'';
+ }
+ if(x.stage==='diagnostico'){
+  const link=validContactUrl(p.calendar_url,'calendar');
+  return link?name+', você gostaria de agendar uma conversa para olharmos seu cenário? Veja os horários disponíveis: '+link:'';
+ }
+ return '';
+}
+function prepareStageDraft(){
+ const x=current();if(!x)return;
+ if(x.draft?.trim()&&!confirm('Substituir o rascunho atual por um modelo editável?'))return;
+ const text=stageDraft(x,readBusinessProfile());
+ if(!text){aiNotices.set(x.id,x.stage==='respondeu'?'Leia a resposta e escreva uma continuação no campo da mensagem, ou use a IA quando estiver ativa.':x.due&&x.due>today()?'Aguarde a data combinada ou ajuste o retorno.':'Complete os links do seu negócio, ou escreva uma mensagem a partir do histórico.');render();return}
+ x.draft=text;x.updated=Date.now();save();aiNotices.set(x.id,'Modelo editável preparado. Revise o histórico antes de enviar.');render();
+}
+function renderSellingSteps(x){
+ const list=document.getElementById('sellingSteps');list.replaceChildren();
+ const steps=['Perfil','Conversa','WhatsApp','Diagnóstico','Concluído'];
+ const currentStep=!x?0:x.stage==='fechou'?4:x.stage==='diagnostico'?3:['levar_whatsapp','whatsapp'].includes(x.stage)?2:x.stage==='abordar'?0:1;
+ steps.forEach((text,i)=>{const li=document.createElement('li');li.textContent=text;li.style.cssText='padding:5px 9px;border-radius:8px;'+(i===currentStep?'background:#ead5d2;font-weight:800':'color:#75696b');if(i===currentStep)li.setAttribute('aria-current','step');list.appendChild(li)});
+}
+const renderFlowBefore=render;
+render=function(){renderFlowBefore();renderSellingSteps(current())};
 
 authClient.auth.onAuthStateChange(()=>setTimeout(checkAccess,0));checkAccess();
 </script>
