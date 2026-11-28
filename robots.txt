@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /mentoria-empresarias/
+Sitemap: https://mentorarejanedahmer-ux.github.io/sitemap.xml
