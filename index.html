@@ -279,7 +279,9 @@ async function checkAccess(){
  const {data:{session}}=await authClient.auth.getSession();
  if(!session){document.getElementById('accessGate').classList.remove('hidden');document.getElementById('appShell').classList.add('hidden');return}
  const {data:subscription,error}=await authClient.from('subscriptions').select('status,access_until').eq('email',session.user.email.toLowerCase()).maybeSingle();
- const active=!error&&subscription&&subscription.status==='active'&&new Date(subscription.access_until)>new Date();
+ const {data:verified,error:identityError}=await authClient.auth.getUser();
+ const isOwner=!identityError&&verified?.user?.app_metadata?.social_seller_owner===true;
+ const active=isOwner||(!error&&subscription&&subscription.status==='active'&&new Date(subscription.access_until)>new Date());
  if(active&&inviteFlow){document.getElementById('accessGate').classList.add('hidden');document.getElementById('appShell').classList.add('hidden');document.getElementById('passwordSetup').classList.remove('hidden');return}
  if(active){document.getElementById('accessGate').classList.add('hidden');document.getElementById('passwordSetup').classList.add('hidden');document.getElementById('appShell').classList.remove('hidden');await loadPersistentLeads();render();renderPeople();return}
  await authClient.auth.signOut();document.getElementById('accessGate').classList.remove('hidden');document.getElementById('appShell').classList.add('hidden');accessMessage('Sua assinatura não está ativa. Regularize o pagamento para continuar.',true);
