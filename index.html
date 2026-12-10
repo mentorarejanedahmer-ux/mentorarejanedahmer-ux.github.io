@@ -849,7 +849,7 @@ async function igRun(op,kind,returned){
   if(op==='connect'){
    if(!await syncAll())throw Error('Aguarde o salvamento dos contatos antes de conectar.');
    const res=await igRequest(body),target=new URL(res.url);
-   if(own()&&target.origin==='https://www.instagram.com'&&target.pathname==='/oauth/authorize')location.assign(target.href);
+   if(own()&&((target.origin==='https://www.instagram.com'&&target.pathname==='/oauth/authorize')||(target.origin==='https://www.facebook.com'&&target.pathname==='/dialog/oauth'&&target.searchParams.get('client_id')==='2401952843674377'&&target.searchParams.get('config_id')==='4899997200287026')))location.assign(target.href);
    return
   }
   if(op==='disconnect'&&!confirm('Desconectar o Instagram e interromper as respostas? Os contatos salvos serão mantidos.'))return;
