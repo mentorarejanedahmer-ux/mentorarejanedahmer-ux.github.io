@@ -62,9 +62,17 @@
 </section>
 
 <div class="wrap hidden" id="appShell">
-<div class="topline"><div><h1>Re*Nascente Social Seller</h1><div class="muted">Abra. Faça o que aparece. Marque o resultado.</div></div><button class="gray" onclick="signOut()">Sair</button></div>
+<div class="topline"><div><h1>Re*Nascente Social Seller</h1><div class="muted">Da primeira conversa à sessão marcada.</div></div><button class="gray" onclick="signOut()">Sair</button></div>
 
-<div class="installbox" id="installBox">
+<style>
+#desk{max-width:720px;margin:18px auto;color:#183b35}#desk .hero{background:#103f38;color:#fff;padding:25px;border-radius:22px}#desk h2{font:normal 32px/1.12 Georgia;margin:10px 0;color:inherit}#desk p{line-height:1.48;margin:10px 0 18px;font-size:15px}#desk small{font-weight:bold;letter-spacing:1.5px;color:#efd198}#desk a,#desk button,#deskBack{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:12px;font:bold 15px system-ui;cursor:pointer;box-sizing:border-box;width:100%;margin:8px 0}#desk a,#desk .opt,#deskBack{background:white;border:1px solid #c4d7ce;color:#18443a}#desk .hero button{background:#f5d393;color:#173d35;border:none}#desk .steps{margin:16px 0;padding:5px 17px;border:1px solid #dbe3de;background:white;border-radius:18px}#desk .steps div{padding:15px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e8eeeb;font-size:14px}#desk .steps div:last-child{border:none}#desk .steps span{text-align:right;color:#475f59}#desk [hidden],#deskBack[hidden],#desk[hidden],#extras[hidden]{display:none!important}
+</style>
+<section id="desk"><div class="hero"><small>ATENDIMENTO AUTOMÁTICO</small><h2 id="deskTitle">Verificando conexão…</h2><p id="deskInfo" role="status">Consultando seu Instagram e sua agenda.</p><button id="deskGo" onclick="openIGPanel('connect')">Ver conexão</button></div>
+<div class="steps"><div><b>Instagram</b><span id="deskIg">Consultando…</span></div><div><b>WhatsApp</b><span id="deskWa">Consultando…</span></div><div><b>Agendamento</b><span id="deskCal">Consultando…</span></div></div>
+<a href="https://calendar.google.com/calendar/u/0/r/agenda" target="_blank" rel="noopener">Ver sessões no Google Agenda ↗</a>
+<a id="deskSchedule" hidden target="_blank" rel="noopener">Ver horários disponíveis ↗</a>
+<button class="opt" onclick="tab('pessoas')">Meus contatos</button><button class="opt" onclick="tab('hoje')">Mais ferramentas e configurações</button></section>
+<button id="deskBack" hidden onclick="deskHome()">← Início</button><div id="extras" hidden><div class="installbox" id="installBox">
 <b>Colocar o app na primeira tela do celular</b>
 <div class="small" id="installText">Instale para abrir como um aplicativo, sem precisar procurar o link.</div>
 <button class="gold" onclick="installApp()">INSTALAR NO CELULAR</button>
@@ -86,7 +94,7 @@
 </div>
 
 <button id="igLaunch" class="ig-launch" onclick="openIGPanel('connect')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="17.8" cy="6.3" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram e minha voz<small id="igSummary">Configurar atendimento pelo Direct</small></span><b aria-hidden="true">›</b></button>
-<section id="instagram" class="hidden" aria-label="Instagram e minha voz">
+</div><section id="instagram" class="hidden" aria-label="Instagram e minha voz">
 <div class="ig-sub"><h2>Instagram e minha voz</h2><button id="igReturn" class="gray">Voltar</button></div>
 <div class="ig-tabs"><button data-pane="connect" aria-pressed="true">Conexão</button><button data-pane="voice" aria-pressed="false">Minha voz</button><button data-pane="logs" aria-pressed="false">Atividade</button></div>
 <div id="igNotice" role="status" aria-live="polite"></div>
@@ -98,17 +106,7 @@
   <details id="igOwner" hidden>
    <summary>Preparar a conexão na Meta</summary>
    <p class="small">Configuração única da criadora. Cada assinante autoriza a própria conta depois.</p>
-   <ol>
-    <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Abra Meus aplicativos na Meta</a> e toque em <b>Criar aplicativo</b>. Use o nome <b>Social Seller</b>. Se aparecer a opção, escolha <b>Outro → Empresa</b>.</li>
-    <li>Em <b>Instagram → Configurar</b>, escolha a API com login do Instagram. Adicione sua conta profissional para teste. Em <b>Configurar login</b>, cole o endereço de retorno:
-     <code class="ig-code" id="igCallback"></code><button class="gray" data-copy="igCallback">Copiar endereço de retorno</button></li>
-    <li>Abra os <a href="https://supabase.com/dashboard/project/vjpcivbmnhqapbrlqeli/functions/secrets" target="_blank" rel="noopener noreferrer">segredos do Social Seller no Supabase</a>. Salve os quatro valores abaixo somente ali:
-     <p class="small"><b>INSTAGRAM_APP_ID</b> e <b>INSTAGRAM_APP_SECRET</b>: ID e chave secreta do aplicativo do Instagram. <b>META_APP_SECRET</b>: chave do aplicativo em Configurações básicas da Meta. <b>INSTAGRAM_VERIFY_TOKEN</b>: crie um código particular longo, para repetir no próximo passo.</p></li>
-    <li>Na configuração de <b>Webhooks</b> do Instagram, use o código anterior em <b>Token de verificação</b> e este endereço em <b>URL de retorno</b>:
-     <code class="ig-code" id="igWebhook"></code><button class="gray" data-copy="igWebhook">Copiar endereço do webhook</button>
-     <p class="small">Confirme e selecione os campos <b>comments</b> e <b>messages</b>.</p></li>
-    <li>Volte aqui, toque em <b>Atualizar</b> e conecte o Instagram. Para atender contas de clientes, solicite à Meta a análise e o acesso avançado às permissões do Instagram.</li>
-   </ol>
+   <ol><li>Abra as <a href="https://developers.facebook.com/apps/2401952843674377/settings/basic/" target="_blank" rel="noopener">configurações do ReNascente Social Seller</a>. Copie o App Secret.</li><li>No <a href="https://supabase.com/dashboard/project/vjpcivbmnhqapbrlqeli/functions/secrets" target="_blank" rel="noopener">Supabase</a>, salve esse valor como <b>SOCIAL_SELLER_META_SECRET</b>. Não altere o token de verificação.</li><li>Volte e toque em Verificar configuração.</li></ol><details><summary>Endereços técnicos</summary><code id="igCallback"></code><code id="igWebhook"></code></details>
    <button class="gray ig-wide" data-op="refresh">Verificar configuração</button>
   </details>
  </div>
@@ -423,7 +421,20 @@ function updateNotes(value){const x=current();if(!x)return;x.notes=value;x.updat
 function reachGoal(goal){const x=current();if(!x)return;const outcome=goal==='Outro'?prompt('Qual foi o objetivo alcançado? Ex.: Agendou visita, Vendeu curso, Fechou atendimento.'):goal;if(!outcome||!outcome.trim())return;x.stage='fechou';x.outcome=outcome.trim();x.updated=Date.now();save();currentId=null;render();renderPeople()}
 function result(s){const x=current();if(!x)return;if(s==='bloqueou'&&!confirm('Retirar definitivamente da fila porque bloqueou?'))return;if(s==='naoprocurar'&&!confirm('Retirar definitivamente da fila e não procurar mais?'))return;if(s==='fechou'&&!confirm('Marcar como objetivo alcançado?'))return;if(s==='respondeu'){const r=prompt('Cole a última resposta dela (ou cole a conversa inteira no campo Histórico da conversa):');if(r!==null&&r.trim()){x.reply=r.trim();x.conversation=[x.conversation,`Ela respondeu:\n${r.trim()}`].filter(Boolean).join('\n\n')}x.stage='respondeu';x.due=today()}else if(s==='enviada'){x.stage='aguardando';x.due=plus(2)}else if(s==='nao_respondeu'){x.stage='nao_respondeu';x.noReplyCount=(x.noReplyCount||0)+1;x.due=plus(x.noReplyCount===1?3:7)}else{x.stage=s;if(['whatsapp','diagnostico'].includes(s))x.due=today()}x.updated=Date.now();save();currentId=null;render();renderPeople()}
 function snooze(n){const x=current();if(!x)return;x.stage='aguardando';x.due=plus(n);x.updated=Date.now();save();currentId=null;render();renderPeople()}
-function tab(t){if(t!=='instagram')igMic?.stop();igEl('igLaunch').classList.toggle('hidden',t==='instagram');['hoje','pessoas','add','instagram'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==t));document.getElementById('bHoje').classList.toggle('active',t==='hoje');document.getElementById('bPessoas').classList.toggle('active',t==='pessoas');document.getElementById('bAdd').classList.toggle('active',t==='add');if(t==='hoje')render();if(t==='pessoas')renderPeople()}
+function deskHome(){
+ igMic?.stop();for(const id of ['hoje','pessoas','add','instagram'])igEl(id).classList.add('hidden');
+ igEl('desk').hidden=false;igEl('extras').hidden=true;igEl('deskBack').hidden=true;window.scrollTo(0,0);
+ if(igState)deskDraw(igState);if(!igLoading&&igAccount)igRun('refresh')
+}
+function deskDraw(s){
+ const p=readBusinessProfile(),wa=/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(p.whatsapp_url),cal=/^https:\/\/(calendar\.app\.google|calendar\.google\.com|calendly\.com)\//.test(p.calendar_url);
+ igEl('deskTitle').textContent=s.enabled?'Atendimento ativo':s.linked?'Atendimento pausado':s.ready?'Conecte seu Instagram':'Falta concluir a conexão';
+ igEl('deskInfo').textContent=s.enabled?'Acompanhe as reservas no Google Agenda. Um convite enviado ainda não é uma reserva.':s.linked?'Confira suas preferências e ative as respostas.':s.ready?'Autorize o perfil que vai conversar com seus clientes.':s.owner?'Falta validar a configuração da Meta. Ainda não há respostas automáticas.':'A conexão com o Instagram ainda não está disponível.';
+ igEl('deskGo').textContent=s.enabled?'Gerenciar atendimento':s.linked?'Preparar respostas':s.ready?'Conectar Instagram':'Ver conexão';
+ igEl('deskIg').textContent=s.linked?'@'+s.username:'Não conectado';igEl('deskWa').textContent=wa?'Link cadastrado':'Sem link';igEl('deskCal').textContent=cal?'Link cadastrado':'Sem link';
+ igEl('deskSchedule').hidden=!cal;if(cal)igEl('deskSchedule').href=p.calendar_url;else igEl('deskSchedule').removeAttribute('href')
+}
+function tab(t){igEl('desk').hidden=true;igEl('deskBack').hidden=false;igEl('extras').hidden=t==='instagram';if(t!=='instagram')igMic?.stop();igEl('igLaunch').classList.toggle('hidden',t==='instagram');['hoje','pessoas','add','instagram'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==t));document.getElementById('bHoje').classList.toggle('active',t==='hoje');document.getElementById('bPessoas').classList.toggle('active',t==='pessoas');document.getElementById('bAdd').classList.toggle('active',t==='add');if(t==='hoje')render();if(t==='pessoas')renderPeople()}
 function renderPeople(){const q=(document.getElementById('search').value||'').toLowerCase();const list=document.getElementById('list');list.innerHTML='';const arr=data.filter(x=>(x.name+' '+(x.handle||'')+' '+(x.biz||'')+' '+(pmiLabels[x.pmi||'revisar']||'')).toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));arr.forEach(x=>{const d=document.createElement('div');d.className='item';d.innerHTML=`${x.photo?`<img class="thumb" src="${x.photo}" alt="">`:''}<b>${escapeHtml(x.name)}</b><div class="small">${escapeHtml(x.handle||'')} · ${escapeHtml(pmiLabels[x.pmi||'revisar'])} · ${escapeHtml(labels[x.stage]||x.stage)}</div><div class="mini"><button class="gray" onclick="editLead('${x.id}')">Editar</button>${!terminal(x.stage)?`<button class="primary" onclick="work('${x.id}')">Trabalhar agora</button>`:''}</div>`;list.appendChild(d)});if(!arr.length)list.innerHTML='<div class="empty muted">Nenhuma pessoa encontrada.</div>'}
 function escapeHtml(v){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function editLead(id){const x=data.find(z=>z.id===id);if(!x)return;const p=prompt('WhatsApp com DDD:',x.phone||'');if(p!==null)x.phone=p.trim();const h=prompt('@ do Instagram:',x.handle||'');if(h!==null)x.handle=h.trim();const c=prompt('Conversa já iniciada (pode colar tudo aqui):',x.conversation||'');if(c!==null)x.conversation=c.trim();const s=prompt('Etapa: abordar, aguardando, nao_respondeu, respondeu, levar_whatsapp, whatsapp, diagnostico, fechou, naoprocurar, bloqueou',x.stage);if(s&&['abordar','aguardando','nao_respondeu','respondeu','levar_whatsapp','whatsapp','diagnostico','fechou','naoprocurar','bloqueou'].includes(s))x.stage=s;x.updated=Date.now();save();renderPeople();render()}
@@ -761,7 +772,7 @@ function igURL(audio,file){
  if(file){const url=URL.createObjectURL(file);igURLs.set(audio,url);audio.src=url;audio.hidden=false}
  else{igURLs.delete(audio);audio.pause();audio.removeAttribute('src');audio.hidden=true}
 }
-function resetIG(){
+function resetIG(){igEl('deskSchedule').hidden=true;igEl('deskSchedule').removeAttribute('href');for(const k of ['deskTitle','deskInfo','deskIg','deskWa','deskCal'])igEl(k).textContent='Verificando…';
  ++igVersion;igAccount=null;igState=null;igLoading=false;igMic?.stop();igMic=null;
  for(const el of igURLs.keys())igURL(el,null);igFiles.clear();
  for(const el of igRoot.querySelectorAll('input,textarea,select')){if(el.tagName==='SELECT')el.selectedIndex=0;else if(el.type==='checkbox')el.checked=false;else el.value=''}
@@ -790,7 +801,7 @@ function initIG(uid){
  if(state||location.hash==='#instagram'){
   url.searchParams.delete('instagram');if(url.hash==='#instagram')url.hash='';history.replaceState({},'',url);
   tab('instagram');igTab(state==='voz'?'voice':'connect');igRun('refresh',null,state);
- }else igRun('refresh')
+ }else deskHome()
 }
 async function igRequest(body){
  const user=activeUserId,{data:{session}}=await authClient.auth.getSession();
@@ -807,7 +818,7 @@ function igButton(text,op,kind){
  const b=document.createElement('button');b.type='button';b.className=op==='remove'?'danger':'gray';b.textContent=text;b.dataset.op=op;b.dataset.kind=kind;return b
 }
 function igDraw(s,keep=false){
- const prior=igState;igState=s;
+ const prior=igState;igState=s;deskDraw(s);
  const title=s.enabled?'Ativo · @'+s.username:s.linked?'Pausado · @'+s.username:s.username?'Reconecte @'+s.username:s.ready?'Conecte seu Instagram':'Configuração pendente na Meta';
  igEl('igState').textContent=title;igEl('igSummary').textContent=title;
  igEl('igExplanation').textContent=s.note||(s.enabled?'Os novos contatos entram em Pessoas. Confira as respostas em Atividade.':s.linked?'Conta conectada. Os envios só começam quando você ativar as respostas.':s.ready?'Entre com a conta profissional que vai atender pelo Direct. Confira o @ antes de ativar.':s.owner?'Comece criando o aplicativo na Meta. Você já pode preparar suas gravações em Minha voz.':'A conexão do Instagram ainda está em preparação. Você já pode salvar suas gravações.');
@@ -887,7 +898,7 @@ async function igRun(op,kind,returned){
   igDraw(status,keep);
   const result={cancelado:'A conexão não foi concluída.',erro:'A Meta não concluiu a conexão. Confira a configuração e tente novamente.',permissoes:'Autorize o acesso ao perfil, aos comentários e às mensagens.',ocupado:'Este Instagram já está vinculado a outra conta.',troca:'Desconecte a conta atual antes de trocar de perfil.'};
   igNotice(result[returned]||note,!!result[returned])
- }catch(error){if(own()){igNotice(error.name==='TypeError'?'Falha de conexão. Toque em Atualizar.':error.message,true);if(!igState)igEl('igState').textContent='Não foi possível verificar a conexão.'}}
+ }catch(error){if(own()){igNotice(error.name==='TypeError'?'Falha de conexão. Toque em Atualizar.':error.message,true);if(!igState){igEl('deskTitle').textContent='Conexão não verificada';igEl('deskInfo').textContent='Abra Ver conexão para tentar novamente.'}if(!igState)igEl('igState').textContent='Não foi possível verificar a conexão.'}}
  finally{if(own()){igLoading=false;igRoot.removeAttribute('aria-busy')}}
 }
 async function igToWav(file,min,max){
